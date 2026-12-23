@@ -24,7 +24,8 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url)
   if (e.request.method !== 'GET' || url.origin !== location.origin) return
   e.respondWith(
-    fetch(e.request)
+    // Al abrir la app, preguntar siempre si hay versión nueva (GitHub deja guardar 10 minutos la vieja)
+    (e.request.mode === 'navigate' ? fetch(e.request.url, { cache: 'no-cache' }) : fetch(e.request))
       .then((res) => {
         const copy = res.clone()
         caches.open(CACHE).then((c) => c.put(e.request, copy)).catch(() => {})
@@ -33,4 +34,4 @@ self.addEventListener('fetch', (e) => {
       .catch(() => caches.match(e.request).then((m) => m || new Response('Offline', { status: 503 })))
   )
 })
-// 2026-12-23T04:13:40.578Z
+// 2026-12-23T04:14:34.269Z
